@@ -1966,6 +1966,38 @@ const INIT_MATCHES = [
     myScore: 0, oppScore: 1,
     matchType: 'friendly', homeAway: 'away',
     scorers: [], memo: '6試合目', result: 'lose'
+  },
+  {
+    id: 1000021, date: '2026-11-28',
+    tournament: '2026年度 希望ヶ丘招待杯（U-9大会）',
+    opponent: 'FC希望ヶ丘ライオンズ',
+    myScore: 0, oppScore: 2,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '第3試合（10:40）', result: 'lose'
+  },
+  {
+    id: 1000022, date: '2026-11-28',
+    tournament: '2026年度 希望ヶ丘招待杯（U-9大会）',
+    opponent: 'FC湘南辻堂',
+    myScore: 0, oppScore: 3,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '第5試合（11:50）', result: 'lose'
+  },
+  {
+    id: 1000023, date: '2026-11-28',
+    tournament: '2026年度 希望ヶ丘招待杯（U-9大会）',
+    opponent: '大野原FC',
+    myScore: 0, oppScore: 1,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '第7試合（13:20）', result: 'lose'
+  },
+  {
+    id: 1000024, date: '2026-11-28',
+    tournament: '2026年度 希望ヶ丘招待杯（U-9大会）',
+    opponent: '新林SC',
+    myScore: 1, oppScore: 1,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '第9試合（14:30）', result: 'draw'
   }
 ];
 
@@ -2075,6 +2107,36 @@ const STANDINGS_DATA = {
         { label: '3位パート 1位', team: '矢作SC' }
       ]
     }
+  },
+  '2026年度 希望ヶ丘招待杯（U-9大会）': {
+    date: '2026年11月28日（土）',
+    venue: '横浜市立東希望が丘小学校',
+    blockA: {
+      label: '5チーム総当たりリーグ',
+      teams: [
+        { name: 'FC希望ヶ丘ライオンズ', g:4, w:4, d:0, l:0, gf:11, ga:3, pts:12, rank:1 },
+        { name: '大野原FC',             g:4, w:2, d:1, l:1, gf:5,  ga:4, pts:7,  rank:2 },
+        { name: 'FC湘南辻堂',           g:4, w:1, d:2, l:1, gf:4,  ga:4, pts:5,  rank:3 },
+        { name: '新林SC',               g:4, w:0, d:2, l:2, gf:4,  ga:7, pts:2,  rank:4 },
+        { name: '矢作SC',               g:4, w:0, d:1, l:3, gf:1,  ga:7, pts:1,  rank:5, isMe:true },
+      ]
+    },
+    // 全試合の結果（会場に貼り出された対戦表のとおり）
+    games: [
+      ['9:30',  'FC希望ヶ丘ライオンズ', 2, 1, '大野原FC'],
+      ['10:05', '新林SC',               0, 0, 'FC湘南辻堂'],
+      ['10:40', 'FC希望ヶ丘ライオンズ', 2, 0, '矢作SC'],
+      ['11:15', '大野原FC',             2, 1, '新林SC'],
+      ['11:50', '矢作SC',               0, 3, 'FC湘南辻堂'],
+      ['12:45', 'FC希望ヶ丘ライオンズ', 4, 2, '新林SC'],
+      ['13:20', '大野原FC',             1, 0, '矢作SC'],
+      ['13:55', 'FC希望ヶ丘ライオンズ', 3, 0, 'FC湘南辻堂'],
+      ['14:30', '新林SC',               1, 1, '矢作SC'],
+      ['15:05', '大野原FC',             1, 1, 'FC湘南辻堂']
+    ],
+    myPlace: 5,
+    myPlaceNote: '5チーム中5位（1分3敗）',
+    final: { winner:'FC希望ヶ丘ライオンズ', second:'大野原FC', third:'FC湘南辻堂', fourth:'新林SC' }
   }
 };
 
@@ -4375,10 +4437,12 @@ function renderStandings() {
     <button class="copy-btn" style="margin:12px 0 18px" onclick="shareTournament()">この大会のLINE用テキストを作成</button>
   `;
 
-  if (sched) { document.getElementById('standingsBlock').innerHTML = scheduledBlocksHtml(sched); return; }
+  if (sched && hasBlocks(sched)) { document.getElementById('standingsBlock').innerHTML = scheduledBlocksHtml(sched); return; }
   const sd = (currentYear === '2026 U-9') ? STANDINGS_DATA[tournament] : null;
+  // お誘いから参加した大会（ブロック分けなし）は、出欠・日程のカードを順位表のあとに出す
+  const extra = sched ? scheduledBlocksHtml(sched) : '';
   if (!sd) {
-    document.getElementById('standingsBlock').innerHTML = '';
+    document.getElementById('standingsBlock').innerHTML = extra;
     return;
   }
 
@@ -4404,13 +4468,34 @@ function renderStandings() {
   `;
 
   document.getElementById('standingsBlock').innerHTML = `
-    <div class="sec-title">予選ブロック順位表</div>
+    <div class="sec-title">${sd.blockB ? '予選ブロック順位表' : '順位表'}</div>
     ${sd.blockA ? renderBlock(sd.blockA) : ''}
     ${sd.blockB ? renderBlock(sd.blockB) : ''}
     ${sd.blockC ? renderBlock(sd.blockC) : ''}
     ${sd.blockD ? renderBlock(sd.blockD) : ''}
+    ${gamesHtml(sd.games)}
     ${renderFinal(sd)}
+    ${extra}
   `;
+}
+
+// 大会の全試合の結果（ほかのチームどうしの試合も）。矢作SCの試合は色をつける
+function gamesHtml(games) {
+  if (!games || !games.length) return '';
+  const nm = s => s.indexOf('矢作') !== -1 ? `<b style="color:var(--red)">${s}</b>` : s;
+  return `<div class="sec-title">全試合の結果</div>
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+      <table class="standings-table">
+        <tbody>
+          ${games.map(([tm, a, x, y, b]) => `<tr class="${(a + b).indexOf('矢作') !== -1 ? 'is-me' : ''}">
+            <td style="font-size:0.7rem;color:var(--muted);padding-left:10px">${tm}</td>
+            <td style="white-space:normal;text-align:right;font-size:0.74rem">${nm(a)}</td>
+            <td style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.95rem">${x}−${y}</td>
+            <td style="white-space:normal;text-align:left;font-size:0.74rem">${nm(b)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
 }
 
 // 最終順位（1〜4位・パート別1位・矢作SCの結果）
