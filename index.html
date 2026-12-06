@@ -1998,6 +1998,30 @@ const INIT_MATCHES = [
     myScore: 1, oppScore: 1,
     matchType: 'public', homeAway: 'away',
     scorers: [{ player: '高野 珀翔（たかの はくと）', goals: 1 }], memo: '第9試合（14:30）', result: 'draw'
+  },
+  {
+    id: 1000025, date: '2026-12-06',
+    tournament: '第16回 U-9 鶴が台カップ',
+    opponent: '湘南辻堂',
+    myScore: 1, oppScore: 1,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '予選 第1試合（9:00）', result: 'draw'
+  },
+  {
+    id: 1000026, date: '2026-12-06',
+    tournament: '第16回 U-9 鶴が台カップ',
+    opponent: '長泉',
+    myScore: 0, oppScore: 2,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '予選 第3試合（10:00）', result: 'lose'
+  },
+  {
+    id: 1000027, date: '2026-12-06',
+    tournament: '第16回 U-9 鶴が台カップ',
+    opponent: '共和（5位決定戦）',
+    myScore: 5, oppScore: 1,
+    matchType: 'public', homeAway: 'away',
+    scorers: [], memo: '5位決定戦（13:40）', result: 'win'
   }
 ];
 
@@ -2137,6 +2161,43 @@ const STANDINGS_DATA = {
     myPlace: 5,
     myPlaceNote: '5チーム中5位（1分3敗）',
     final: { winner:'FC希望ヶ丘ライオンズ', second:'大野原FC', third:'FC湘南辻堂', fourth:'新林SC' }
+  },
+  '第16回 U-9 鶴が台カップ': {
+    date: '2026年12月6日（日）',
+    venue: '茅ヶ崎市立鶴が台小学校',
+    blockA: {
+      label: 'Aブロック',
+      teams: [
+        { name: '長泉',     g:2, w:1, d:1, l:0, gf:3, ga:1, pts:4, rank:1 },
+        { name: '湘南辻堂', g:2, w:0, d:2, l:0, gf:2, ga:2, pts:2, rank:2 },
+        { name: '矢作SC',   g:2, w:0, d:1, l:1, gf:1, ga:3, pts:1, rank:3, isMe:true },
+      ]
+    },
+    blockB: {
+      label: 'Bブロック',
+      teams: [
+        { name: '鶴が台',   g:2, w:1, d:1, l:0, gf:3, ga:0, pts:4, rank:1 },
+        { name: 'スキダマ', g:2, w:1, d:1, l:0, gf:4, ga:2, pts:4, rank:2 },
+        { name: '共和',     g:2, w:0, d:0, l:2, gf:2, ga:7, pts:0, rank:3 },
+      ]
+    },
+    // 全試合の結果（会場に貼り出された表のとおり）。点がまだないのは null
+    games: [
+      ['① 9:00',  '湘南辻堂', 1, 1, '矢作'],
+      ['② 9:30',  '鶴が台',   3, 0, '共和'],
+      ['③ 10:00', '矢作',     0, 2, '長泉'],
+      ['④ 10:30', '共和',     2, 4, 'スキダマ'],
+      ['⑤ 11:00', '湘南辻堂', 1, 1, '長泉'],
+      ['⑥ 11:30', '鶴が台',   0, 0, 'スキダマ'],
+      ['⑦ 12:20', '長泉',     7, 1, 'スキダマ', '準決勝'],
+      ['⑧ 13:00', '湘南辻堂', 0, 0, '鶴が台', '準決勝・PK 1−2'],
+      ['⑨ 13:40', '矢作',     5, 1, '共和', '5位決定戦'],
+      ['⑩ 14:20', 'スキダマ', null, null, '湘南辻堂', '3位決定戦'],
+      ['⑪ 15:00', '長泉',     null, null, '鶴が台', '決勝']
+    ],
+    myPlace: 5,
+    myPlaceNote: '6チーム中5位（5位決定戦で共和に5−1）',
+    final: null
   }
 };
 
@@ -4487,10 +4548,10 @@ function gamesHtml(games) {
     <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
       <table class="standings-table">
         <tbody>
-          ${games.map(([tm, a, x, y, b]) => `<tr class="${(a + b).indexOf('矢作') !== -1 ? 'is-me' : ''}">
-            <td style="font-size:0.7rem;color:var(--muted);padding-left:10px">${tm}</td>
+          ${games.map(([tm, a, x, y, b, note]) => `<tr class="${(a + b).indexOf('矢作') !== -1 ? 'is-me' : ''}">
+            <td style="font-size:0.7rem;color:var(--muted);padding-left:10px">${tm}${note ? `<div style="font-size:0.62rem;white-space:normal">${note}</div>` : ''}</td>
             <td style="white-space:normal;text-align:right;font-size:0.74rem">${nm(a)}</td>
-            <td style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.95rem">${x}−${y}</td>
+            <td style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:0.95rem">${x == null ? '<span style="font-size:0.7rem;color:var(--muted)">まだ</span>' : `${x}−${y}`}</td>
             <td style="white-space:normal;text-align:left;font-size:0.74rem">${nm(b)}</td>
           </tr>`).join('')}
         </tbody>
